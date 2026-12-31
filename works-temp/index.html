@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a15">
+  <title>Killtest Lab｜全部服務</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101612;--panel:#19221c;--panel2:#202b24;--ink:#f3f2eb;--muted:#b4beb5;--line:#344038;--accent:#d7a16a;--green:#9bc5a5}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:110px}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+    a{color:inherit}
+    a:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+    .wrap{width:min(980px,100% - 40px);margin:auto}
+    .masthead{padding:38px 0 24px}
+    .brand{display:inline-block;margin-bottom:13px;color:var(--green);font-size:.78rem;font-weight:850;letter-spacing:.22em;text-decoration:none}
+    h1{margin:0;font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;letter-spacing:-.035em}
+    .lead{max-width:740px;margin:15px 0 12px;color:var(--muted);font-size:1.08rem}
+    .fineprint{max-width:850px;margin:0;color:#9eaaa1;font-size:.91rem}
+    .nav-shell{position:sticky;top:0;z-index:5;border-block:1px solid var(--line);background:#101612f2;backdrop-filter:blur(12px)}
+    .nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}
+    .nav a{flex:0 0 auto;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:#dbe4dc;text-decoration:none;font-size:.84rem;font-weight:700}
+    .nav a:hover{border-color:var(--green);color:#fff;background:#26362b}
+    main{padding-bottom:46px}
+    .section{scroll-margin-top:94px;margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+    .section h2{margin:0 0 17px;padding-bottom:11px;border-bottom:1px solid var(--line);font-size:1.4rem}
+    .services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin:0;padding:0;list-style:none}
+    .services li{position:relative;padding:10px 12px 10px 25px;border-radius:10px;background:#ffffff05;color:#e7e9e3;font-size:.94rem;overflow-wrap:anywhere}
+    .services li::before{position:absolute;left:10px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--accent);content:""}
+    .worklinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .worklinks a{display:flex;align-items:center;gap:12px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);text-decoration:none}
+    .worklinks a:hover{border-color:var(--green);background:#26342a}
+    .worklinks b{display:block;font-size:.92rem}
+    .worklinks small{display:block;color:var(--muted);font-size:.8rem}
+    .num{flex:0 0 34px;color:var(--accent);font-size:.76rem;font-weight:850;letter-spacing:.08em}
+    .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
+    .button{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:10px 18px;border-radius:999px;background:var(--green);color:#102016;text-decoration:none;font-weight:850}
+    .button:hover{background:#b4d7bb}
+    .cta-row span{color:var(--muted);font-size:.9rem}
+    .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+    .flow div{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+    .flow small{display:block;color:var(--accent);font-weight:800;letter-spacing:.1em}
+    .flow b{font-size:.92rem}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .info{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+    .info h3{margin:0 0 5px;font-size:1rem}
+    .info p{margin:0;color:var(--muted);font-size:.9rem}
+    .footer{padding:18px 0 34px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem}
+    @media(max-width:640px){.wrap{width:min(100% - 30px,520px)}.masthead{padding-top:26px}.section{padding:17px;margin-top:18px}.services,.worklinks{grid-template-columns:1fr}.services{gap:5px}.services li{padding-block:9px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.info-grid{grid-template-columns:1fr}.nav{margin-right:-15px;padding-right:15px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="wrap masthead">
+    <a class="brand" href="../killtest-works/index.html">KILLTEST LAB</a>
+    <h1>全部服務清單</h1>
+    <p class="lead">網站、自動化、數據工具、交易程式、文案影音——能交付的全部在這裡，先看作品再談需求。</p>
+    <p class="fineprint">作品：6 件非警報示範（品牌網站／CSV 清洗／銷售儀表板／預約排班／庫存管理／報價單產生器）＋警報機器人／回測工具。<br>邊界：不賣交易訊號、不代操、不保證獲利、不刷單、不代辦身分/信用卡驗證、不碰買家帳號密碼。價格皆為「起」，依需求報價，付款與上架平台規則以各平台為準。</p>
+  </header>
+  <div class="nav-shell">
+    <nav class="nav wrap" aria-label="服務分類">
+      <a href="#website">1. 網站開發</a>
+      <a href="#automation">2. 自動化</a>
+      <a href="#dashboard">3. 數據工具</a>
+      <a href="#trading">4. 交易程式</a>
+      <a href="#content">5. 文案影音</a>
+      <a href="#translation">6. 翻譯文件</a>
+      <a href="#commerce">7. 電商支援</a>
+      <a href="#products">8. 數位產品</a>
+      <a href="#research">9. 研究整理</a>
+    </nav>
+  </div>
+  <main class="wrap">
+    <section class="section" id="website">
+      <h2>1. 網站開發</h2>
+      <ul class="services">
+        <li>品牌一頁式網站（菜單/服務/預約表單）NT$8,000 起</li>
+        <li>個人作品集／履歷網站 NT$5,000 起</li>
+        <li>產品落地頁／活動頁 NT$5,000 起</li>
+        <li>網站改版、手機版面修正 NT$3,000 起</li>
+        <li>靜態網站部署教學（GitHub Pages 等）NT$1,500 起</li>
+      </ul>
+    </section>
+    <section class="section" id="automation">
+      <h2>2. 自動化・爬蟲監控・機器人</h2>
+      <ul class="services">
+        <li>網站內容變更通知到 Telegram/Discord NT$800 起</li>
+        <li>公開頁面價格／庫存／公告監控 NT$1,500 起</li>
+        <li>CSV/Excel 資料清洗：去重複、格式統一 NT$6,000 起（小量整理 NT$800 起）</li>
+        <li>定時抓資料＋自動報表 NT$6,000 起</li>
+        <li>Webhook 串接與通知格式客製 NT$1,500 起</li>
+      </ul>
+    </section>
+    <section class="section" id="dashboard">
+      <h2>3. 數據儀表板・小系統</h2>
+      <ul class="services">
+        <li>銷售 KPI 儀表板 NT$10,000 起</li>
+        <li>預約排班系統（衝突檢查）NT$8,000 起</li>
+        <li>庫存管理（低庫存標示、總值）NT$6,000 起</li>
+        <li>報價單產生器（折扣、列印 PDF）NT$3,000 起</li>
+        <li>期望值／損益試算表 NT$1,500 起</li>
+      </ul>
+    </section>
+    <section class="section" id="trading">
+      <h2>4. 交易程式・回測（只做工具與報告）</h2>
+      <ul class="services">
+        <li>Pine Script 指標/策略代寫 NT$800 起</li>
+        <li>XQ（XS）選股與警示程式 NT$1,500 起</li>
+        <li>策略回測報告：勝率、期望值、最大回撤、手續費、樣本外驗證 NT$1,800 起</li>
+        <li>TradingView 警報轉發 Telegram/Discord NT$1,500 起</li>
+        <li>策略驗屍：過度擬合/滑價/手續費檢查清單 NT$390（數位產品）</li>
+      </ul>
+    </section>
+    <section class="section" id="content">
+      <h2>5. 文案・社群・短影音</h2>
+      <ul class="services">
+        <li>Threads/IG 貼文文案 NT$500 起/篇（批量另議）</li>
+        <li>商品文案／電商商品頁 NT$800 起</li>
+        <li>短影音腳本＋字幕＋封面 NT$800 起/支</li>
+        <li>圖文設計：封面、商品圖、社群圖 NT$500 起</li>
+        <li>帳號內容規劃（主題、排程、數據檢視）NT$3,000 起</li>
+      </ul>
+    </section>
+    <section class="section" id="translation">
+      <h2>6. 翻譯・文件・簡報</h2>
+      <ul class="services">
+        <li>中英翻譯（一般文件/商品頁）NT$1.5 起/字</li>
+        <li>資料整理、會議紀錄摘要 NT$800 起</li>
+        <li>簡報製作 NT$3,000 起</li>
+        <li>履歷／作品集排版 NT$1,500 起</li>
+        <li>文件轉檔與格式整理 NT$500 起</li>
+      </ul>
+    </section>
+    <section class="section" id="commerce">
+      <h2>7. 電商・上架支援</h2>
+      <ul class="services">
+        <li>開店上架：商品頁、分類、文案整理 NT$3,000 起</li>
+        <li>聯盟導購內容（揭露分潤）NT$800 起/篇</li>
+        <li>二手刊登文案與照片整理 NT$500 起</li>
+        <li>選品與競品價格整理報告 NT$1,500 起</li>
+      </ul>
+    </section>
+    <section class="section" id="products">
+      <h2>8. 數位產品・模板</h2>
+      <ul class="services">
+        <li>警報/監控機器人模板包 NT$490</li>
+        <li>策略驗屍清單＋期望值試算表 NT$390</li>
+        <li>網站/儀表板/報價單模板 依需求報價</li>
+        <li>客製小工具（單檔 HTML、免安裝）NT$3,000 起</li>
+      </ul>
+    </section>
+    <section class="section" id="research">
+      <h2>9. 研究・整理</h2>
+      <ul class="services">
+        <li>競品/市場資料研究整理 NT$1,500 起</li>
+        <li>書籍、課程、影片重點整理 NT$800 起</li>
+        <li>策略/指標文獻查證與白話說明 NT$1,500 起</li>
+      </ul>
+    </section>
+    <section class="section" aria-labelledby="work-title">
+      <h2 id="work-title">作品連結</h2>
+      <div class="worklinks">
+        <a href="../killtest-works/index.html"><span class="num">總覽</span><span><b>Killtest Lab 作品集</b><small>瀏覽六件示範作品</small></span></a>
+        <a href="../killtest-works/01-website-cafe.html"><span class="num">01</span><span><b>咖啡品牌網站</b><small>品牌網站示範</small></span></a>
+        <a href="../killtest-works/02-automation-csv.html"><span class="num">02</span><span><b>CSV 清洗</b><small>資料整理工具示範</small></span></a>
+        <a href="../killtest-works/03-dashboard-sales.html"><span class="num">03</span><span><b>銷售儀表板</b><small>銷售數據呈現示範</small></span></a>
+        <a href="../killtest-works/04-booking-schedule.html"><span class="num">04</span><span><b>預約排班</b><small>排程工具示範</small></span></a>
+        <a href="../killtest-works/05-inventory.html"><span class="num">05</span><span><b>庫存管理</b><small>品項管理示範</small></span></a>
+        <a href="../killtest-works/06-quote-generator.html"><span class="num">06</span><span><b>報價單產生器</b><small>報價工具示範</small></span></a>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="cooperation-title">
+      <h2 id="cooperation-title">預算、時程與合作流程</h2>
+      <div class="info-grid">
+        <div class="info"><h3>預算</h3><p>清單價格皆為起始參考。依功能範圍、資料狀況與整合需求確認內容後報價。</p></div>
+        <div class="info"><h3>時程</h3><p>依需求複雜度、素材準備與確認速度討論；製作前先對齊交付內容與預計日期。</p></div>
+      </div>
+      <div class="flow" aria-label="合作流程">
+        <div><small>STEP 01</small><b>聊聊需求</b></div>
+        <div><small>STEP 02</small><b>確認範圍與報價</b></div>
+        <div><small>STEP 03</small><b>製作與確認</b></div>
+        <div><small>STEP 04</small><b>交付修改</b></div>
+      </div>
+      <div class="cta-row">
+        <a class="button" href="https://tasker.com.tw/workroom/killtest-lab" target="_blank" rel="noopener noreferrer">前往詢價</a>
+        <span>告訴我們需求與預計時程，確認範圍後即可安排。</span>
+      </div>
+    </section>
+    <section class="section" id="listing">
+      <h2>上架分配建議</h2>
+      <ul class="services" style="grid-template-columns:1fr">
+        <li>Tasker 免費版只能 3 個服務：先放網站開發、自動化通知、Pine/XQ（已審核中，勿重複上架）；其餘全部放工作室簡介與作品集網站連結。</li>
+        <li>Portaly：數位產品（模板包 NT$490、驗屍清單 NT$390）＋服務諮詢入口。</li>
+        <li>作品集網站：本清單全文＋6 件示範作品連結，作為所有平台的總入口。</li>
+        <li>Fiverr 既有 4 個 Gig 不改（平台規則），新服務只在 Tasker/Portaly/網站呈現。</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap">Killtest Lab｜服務項目與價格依需求確認。</div></footer>
+</body>
+</html>
