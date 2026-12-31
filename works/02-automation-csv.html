@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2e9">
+  <title>CSV 清洗自動化｜Killtest Lab</title>
+  <style>
+    :root{--ink:#1f3028;--muted:#667269;--cream:#f6f2e9;--paper:#fffdf8;--green:#214d3c;--gold:#bd8b58;--line:#e3ddcf;--shadow:0 18px 48px rgba(37,55,43,.1)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+    button,textarea{font:inherit}
+    button{cursor:pointer}
+    :focus-visible{outline:3px solid #d58d40;outline-offset:3px}
+    .wrap{width:min(1040px,calc(100% - 40px));margin:auto}
+    .hero{padding:56px 0 34px}
+    .eyebrow{margin:0 0 12px;color:#9a6839;font-size:.76rem;font-weight:800;letter-spacing:.2em}
+    h1{margin:0 0 16px;font-size:clamp(2.2rem,5vw,4rem);line-height:1.1;letter-spacing:-.04em}
+    h2{margin:0;font-size:1.42rem}
+    .intro{max-width:760px;color:#5e695f;font-size:1.03rem}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,32px);box-shadow:var(--shadow)}
+    .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 17px;border:0;border-radius:999px;background:var(--green);color:white;font-weight:750}
+    .button:hover{background:#153b2d}
+    .button.alt{background:#e7dac4;color:#344339}
+    .button:disabled{cursor:not-allowed;opacity:.52}
+    .hint{margin:0 0 8px;color:var(--muted);font-size:.88rem}
+    textarea{display:block;width:100%;min-height:260px;resize:vertical;padding:14px;border:1px solid #d5cebf;border-radius:14px;background:#fff;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem;line-height:1.55}
+    .status{min-height:1.5em;margin:14px 0 0;font-weight:700;color:#315c43}
+    .status.error{color:#a43f35}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+    .stat{padding:15px;border:1px solid var(--line);border-radius:15px;background:#faf7f0}
+    .stat span{display:block;color:var(--muted);font-size:.8rem}
+    .stat strong{display:block;margin-top:4px;font-size:1.35rem}
+    .columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+    .preview h3{margin:0 0 10px;font-size:1rem}
+    pre{min-height:180px;max-height:380px;overflow:auto;margin:0;padding:16px;border-radius:14px;background:#1e3028;color:#e3eee5;white-space:pre-wrap;overflow-wrap:anywhere;font: .82rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .empty{color:#b6c7b9}
+    .case{margin:54px 0 0;padding:38px 0 42px;background:#203b30;color:#eef2e9}
+    .case h2{margin-bottom:20px}
+    .case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px;margin-bottom:26px}
+    .case-item{padding:13px 0;border-top:1px solid rgba(255,255,255,.18)}
+    .case-item strong{display:block;margin-bottom:4px;color:#d4b17d}
+    .case-item span{color:#d1d9cf}
+    .case-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+    .case .button{background:#d4ae78;color:#203b30;text-decoration:none}
+    .process{color:#d1d9cf;font-size:.9rem}
+    footer{padding:18px 0;background:#172c23;color:#aab6aa;font-size:.8rem}
+    @media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}.case-grid{grid-template-columns:1fr}}
+    @media(max-width:440px){.wrap{width:calc(100% - 28px)}.toolbar{align-items:stretch;flex-direction:column}.toolbar .button{width:100%}.stats{gap:8px}.stat{padding:12px}.case-actions{align-items:stretch;flex-direction:column}.case-actions .button{width:100%}}
+  </style>
+</head>
+<body>
+  <main>
+    <header class="wrap hero">
+      <p class="eyebrow">KILLTEST LAB · AUTOMATION</p>
+      <h1>讓 CSV 名單，<br>從混亂到清楚。</h1>
+      <p class="intro">貼上 CSV 資料，一鍵整理欄位空白、合併相同資料並統一電話格式。支援雙引號欄位與欄位內逗號，清洗前後差異一目瞭然。</p>
+    </header>
+
+    <section class="wrap">
+      <div class="card">
+        <h2>資料清洗工作台</h2>
+        <p class="hint">第一列需為標題列。清洗規則：移除欄位前後空白、略過姓名空白的資料列、依清洗後整列內容去重、電話欄位只保留數字。</p>
+        <label class="hint" for="csv-input">貼上 CSV 內容</label>
+        <textarea id="csv-input" spellcheck="false" aria-describedby="csv-status">姓名,電話,備註
+ 王小明 ,0912-345-678,新客
+王小明,0912345678,重複
+陳美玲,"0987 654 321","回購，偏好手沖"
+,0900000000,缺姓名
+林小安,02-2345-6789,"備註含有
+換行"</textarea>
+        <div class="toolbar">
+          <button class="button alt" id="load-sample" type="button">載入範例資料</button>
+          <button class="button" id="clean-button" type="button">一鍵清洗</button>
+          <button class="button alt" id="download-button" type="button" disabled>下載清洗後 CSV</button>
+        </div>
+        <p class="status" id="csv-status" role="status" aria-live="polite">尚未清洗。請先按「一鍵清洗」檢視結果，才能下載。</p>
+        <div class="stats" aria-label="清洗統計">
+          <div class="stat"><span>清洗前資料列</span><strong id="before-count">—</strong></div>
+          <div class="stat"><span>清洗後資料列</span><strong id="after-count">—</strong></div>
+          <div class="stat"><span>移除重複列</span><strong id="duplicate-count">—</strong></div>
+          <div class="stat"><span>格式修正列</span><strong id="fixed-count">—</strong></div>
+        </div>
+        <div class="columns">
+          <section class="preview"><h3>清洗前（解析後預覽）</h3><pre id="before-preview" class="empty">尚未載入資料</pre></section>
+          <section class="preview"><h3>清洗後（CSV 預覽）</h3><pre id="after-preview" class="empty">尚未清洗資料</pre></section>
+        </div>
+      </div>
+    </section>
+
+    <section class="case">
+      <div class="wrap">
+        <p class="eyebrow">KILLTEST LAB · 自動化案例</p>
+        <h2>CSV 名單清洗與交付</h2>
+        <div class="case-grid">
+          <div class="case-item"><strong>解決什麼問題</strong><span>整理人工彙整時常見的空白、重複資料與電話格式不一致，減少後續匯入前的手動處理。</span></div>
+          <div class="case-item"><strong>功能範圍</strong><span>CSV 引號與逗號解析、去空白、重複列移除、電話格式修正、差異統計與清洗檔下載。</span></div>
+          <div class="case-item"><strong>交付成果</strong><span>可直接開啟的單檔 HTML 清洗工具，附範例資料、錯誤回饋與下載流程。</span></div>
+          <div class="case-item"><strong>示範資料</strong><span>頁面中的姓名、電話與備註均為示範資料，僅在瀏覽器本機操作。</span></div>
+        </div>
+        <div class="case-actions">
+          <a class="button" href="https://tasker.com.tw/workroom/killtest-lab" target="_blank" rel="noopener noreferrer">前往詢價與合作</a>
+          <span class="process">合作流程：聊聊需求 → 報價 → 製作 → 交付修改</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">© Killtest Lab｜CSV 清洗互動示範</div></footer>
+
+  <script>
+    const sampleCsv = `姓名,電話,備註
+ 王小明 ,0912-345-678,新客
+王小明,0912345678,重複
+陳美玲,"0987 654 321","回購，偏好手沖"
+,0900000000,缺姓名
+林小安,02-2345-6789,"備註含有
+換行"`;
+
+    const input = document.querySelector("#csv-input");
+    const loadSampleButton = document.querySelector("#load-sample");
+    const cleanButton = document.querySelector("#clean-button");
+    const downloadButton = document.querySelector("#download-button");
+    const status = document.querySelector("#csv-status");
+    const beforeCount = document.querySelector("#before-count");
+    const afterCount = document.querySelector("#after-count");
+    const duplicateCount = document.querySelector("#duplicate-count");
+    const fixedCount = document.querySelector("#fixed-count");
+    const beforePreview = document.querySelector("#before-preview");
+    const afterPreview = document.querySelector("#after-preview");
+    let cleanedCsv = "";
+    let hasCleaned = false;
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+
+      for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        if (quoted) {
+          if (character === '"') {
+            if (text[index + 1] === '"') {
+              field += '"';
+              index += 1;
+            } else {
+              quoted = false;
+            }
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field.length === 0) {
+          quoted = true;
+        } else if (character === ",") {
+          row.push(field);
+          field = "";
+        } else if (character === "\n" || character === "\r") {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+          if (character === "\r" && text[index + 1] === "\n") index += 1;
+        } else {
+          field += character;
+        }
+      }
+
+      if (quoted) throw new Error("CSV 引號未關閉，請確認雙引號成對。");
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      while (rows.length && rows[rows.length - 1].every((value) => value.trim() === "")) rows.pop();
+      return rows;
+    }
+
+    function encodeCsv(rows) {
+      return rows.map((row) => row.map((value) => {
+        const text = String(value);
+        return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      }).join(",")).join("\r\n");
+    }
+
+    function setCount(element, value) {
+      element.textContent = String(value);
+    }
+
+    function invalidateResult(message) {
+      hasCleaned = false;
+      cleanedCsv = "";
+      downloadButton.disabled = true;
+      afterPreview.textContent = "尚未清洗資料";
+      afterPreview.classList.add("empty");
+      setCount(afterCount, "—");
+      setCount(duplicateCount, "—");
+      setCount(fixedCount, "—");
+      status.textContent = message;
+      status.classList.add("error");
+    }
+
+    loadSampleButton.addEventListener("click", () => {
+      input.value = sampleCsv;
+      invalidateResult("範例資料已載入。請按「一鍵清洗」檢視差異。");
+      status.classList.remove("error");
+      beforePreview.textContent = "已載入範例，清洗後會顯示統計與結果。";
+      beforePreview.classList.add("empty");
+      setCount(beforeCount, "—");
+    });
+
+    input.addEventListener("input", () => {
+      invalidateResult("資料已變更，請重新清洗後再下載。");
+      beforePreview.textContent = "資料已變更，請重新清洗以更新預覽。";
+      beforePreview.classList.add("empty");
+      setCount(beforeCount, "—");
+    });
+
+    cleanButton.addEventListener("click", () => {
+      status.classList.remove("error");
+      try {
+        const parsed = parseCsv(input.value);
+        if (parsed.length < 1 || parsed[0].every((value) => value.trim() === "")) {
+          throw new Error("請輸入含有標題列的 CSV 資料。");
+        }
+
+        const header = parsed[0].map((value) => value.trim());
+        if (header.length < 1 || header.some((value) => value === "")) {
+          throw new Error("標題列不能有空白欄名。");
+        }
+
+        const dataRows = parsed.slice(1).filter((row) => !(row.length === 1 && row[0].trim() === ""));
+        const outputRows = [header];
+        const seen = new Set();
+        let duplicateRows = 0;
+        let fixedRows = 0;
+
+        dataRows.forEach((sourceRow) => {
+          const row = header.map((_, index) => (sourceRow[index] ?? "").trim());
+          if (!row[0]) return;
+
+          const original = [...row];
+          const phoneIndex = header.findIndex((value) => /電話|手機|phone/i.test(value));
+          if (phoneIndex >= 0) row[phoneIndex] = row[phoneIndex].replace(/\D/g, "");
+          if (row.length !== sourceRow.length || row.some((value, index) => value !== sourceRow[index].trim())) fixedRows += 1;
+
+          const key = JSON.stringify(row);
+          if (seen.has(key)) {
+            duplicateRows += 1;
+            return;
+          }
+          seen.add(key);
+          outputRows.push(row);
+        });
+
+        const beforeText = encodeCsv([header, ...dataRows.map((row) => header.map((_, index) => row[index] ?? ""))]);
+        cleanedCsv = encodeCsv(outputRows);
+        hasCleaned = true;
+        beforePreview.textContent = beforeText || "沒有資料列";
+        beforePreview.classList.remove("empty");
+        afterPreview.textContent = cleanedCsv;
+        afterPreview.classList.remove("empty");
+        setCount(beforeCount, dataRows.length);
+        setCount(afterCount, outputRows.length - 1);
+        setCount(duplicateCount, duplicateRows);
+        setCount(fixedCount, fixedRows);
+        downloadButton.disabled = false;
+        status.textContent = `清洗完成：保留 ${outputRows.length - 1} 列，移除 ${duplicateRows} 列重複資料。現在可以下載。`;
+      } catch (error) {
+        invalidateResult(error instanceof Error ? error.message : "CSV 格式有誤，請檢查後再試。");
+      }
+    });
+
+    downloadButton.addEventListener("click", () => {
+      if (!hasCleaned || !cleanedCsv) {
+        status.textContent = "請先完成清洗，再下載 CSV。";
+        status.classList.add("error");
+        return;
+      }
+
+      const blob = new Blob(["\ufeff", cleanedCsv], { type: "text/csv;charset=utf-8" });
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "killtest-lab-cleaned.csv";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      status.classList.remove("error");
+      status.textContent = "已開始下載清洗後的 CSV。";
+    });
+  </script>
+</body>
+</html>

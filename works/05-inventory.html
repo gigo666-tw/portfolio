@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ec">
+  <title>庫存管理｜Killtest Lab</title>
+  <style>
+    :root{color-scheme:light;--ink:#17201b;--muted:#5e6b63;--green:#174c3a;--line:#e5dfd2;--paper:#fff;--bg:#f6f3ec;--gold:#9a6a3a;--danger:#a83232}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+    button,input,select{font:inherit}
+    button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;background:var(--green);color:#fff;font-weight:700}
+    button:hover{background:#103b2d}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bb7e39;outline-offset:3px}
+    input,select{width:100%;padding:11px 12px;border:1px solid #cfc9bd;border-radius:12px;background:#fff;color:var(--ink)}
+    label{display:block;margin-bottom:5px;font-size:.9rem;font-weight:700}
+    .wrap{width:min(1060px,100%);margin:auto;padding:36px 20px 56px}
+    .eyebrow{margin:0;color:var(--gold);font-size:.8rem;font-weight:800;letter-spacing:.18em}
+    h1{margin:6px 0;font-size:clamp(2rem,6vw,3.1rem);line-height:1.2}
+    .intro{margin:8px 0 26px;color:var(--muted)}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 10px 30px rgba(30,50,40,.06)}
+    .form-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:14px;align-items:end}
+    .field{min-width:0}
+    .field-submit{display:flex;align-items:end}
+    .field-submit button{width:100%;min-height:45px}
+    .feedback{min-height:1.6em;margin:10px 0 0;font-size:.92rem}
+    .feedback.error{color:var(--danger)}
+    .feedback.success{color:var(--green)}
+    .toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px);gap:12px;margin:22px 0 10px}
+    .summary{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;margin:18px 0 8px}
+    .summary p{margin:0;color:var(--muted)}
+    .summary strong{color:var(--ink)}
+    .item-list{display:grid;gap:10px}
+    .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:15px;border:1px solid var(--line);border-radius:14px}
+    .item h3{margin:0;font-size:1.05rem}
+    .meta{margin:3px 0 0;color:var(--muted);font-size:.9rem}
+    .stock-warning{display:inline-block;margin-left:7px;padding:1px 9px;border-radius:999px;background:#fff0e8;color:#a34422;font-size:.78rem;font-weight:800}
+    .item-actions{display:flex;align-items:center;gap:8px}
+    .quantity{min-width:32px;text-align:center;font-weight:800}
+    .step{width:38px;height:38px;padding:0;font-size:1.2rem}
+    .delete{padding:8px 13px;background:#f4ece8;color:#883c32}
+    .delete:hover{background:#ead8d2}
+    .empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #cfc9bd;border-radius:14px}
+    .case{margin-top:28px}
+    .case h2{margin:0 0 14px;font-size:1.35rem}
+    .case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+    .case-grid p{margin:0;color:var(--muted)}
+    .case-grid strong{color:var(--ink)}
+    .cta-row{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:20px}
+    .cta{display:inline-flex;text-decoration:none;border-radius:999px;padding:11px 20px;background:var(--green);color:#fff;font-weight:800}
+    .process{margin:0;color:var(--muted);font-size:.93rem}
+    footer{padding-top:18px;text-align:center;color:var(--muted);font-size:.85rem}
+    @media(max-width:700px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-name{grid-column:1/-1}.field-submit{grid-column:1/-1}.field-submit button{width:auto}.toolbar{grid-template-columns:1fr}.item{grid-template-columns:1fr}.item-actions{justify-content:flex-start}.case-grid{grid-template-columns:1fr}}
+    @media(max-width:420px){.wrap{padding:26px 14px 40px}.form-grid{grid-template-columns:1fr}.field-name,.field-submit{grid-column:auto}.field-submit button{width:100%}.summary{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">KILLTEST LAB · STORE TOOLS</p>
+    <h1>庫存管理</h1>
+    <p class="intro">快速登錄商品、調整庫存與查看庫存總值，低庫存品項會自動提醒。</p>
+
+    <section class="card" aria-labelledby="add-title">
+      <h2 id="add-title">新增商品</h2>
+      <form id="inventory-form" novalidate>
+        <div class="form-grid">
+          <div class="field field-name">
+            <label for="product-name">商品名稱（必填）</label>
+            <input id="product-name" name="name" required maxlength="80" placeholder="例如：香氛蠟燭">
+          </div>
+          <div class="field">
+            <label for="product-sku">SKU（必填）</label>
+            <input id="product-sku" name="sku" required maxlength="40" placeholder="例如：CND-001">
+          </div>
+          <div class="field">
+            <label for="product-category">分類</label>
+            <select id="product-category" name="category">
+              <option value="生活用品">生活用品</option>
+              <option value="食品飲品">食品飲品</option>
+              <option value="文具雜貨">文具雜貨</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="product-quantity">庫存數量（非負整數）</label>
+            <input id="product-quantity" name="quantity" type="number" min="0" step="1" value="0" required>
+          </div>
+          <div class="field">
+            <label for="product-price">單價（非負數，NT$）</label>
+            <input id="product-price" name="price" type="number" min="0" step="any" value="0" required>
+          </div>
+          <div class="field field-submit">
+            <button type="submit">新增商品</button>
+          </div>
+        </div>
+        <p id="form-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="toolbar">
+        <div class="field">
+          <label for="search">搜尋商品名稱或 SKU</label>
+          <input id="search" type="search" placeholder="輸入關鍵字">
+        </div>
+        <div class="field">
+          <label for="category-filter">依分類篩選</label>
+          <select id="category-filter">
+            <option value="">所有分類</option>
+            <option value="生活用品">生活用品</option>
+            <option value="食品飲品">食品飲品</option>
+            <option value="文具雜貨">文具雜貨</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="summary">
+        <p id="item-count">商品數：0</p>
+        <p id="inventory-total"><strong>庫存總值 NT$0</strong></p>
+      </div>
+      <div id="item-list" class="item-list" aria-live="polite"></div>
+    </section>
+
+    <section class="card case" aria-labelledby="case-title">
+      <h2 id="case-title">案例說明｜庫存管理工具</h2>
+      <div class="case-grid">
+        <p><strong>解決什麼問題：</strong>減少手動盤點與庫存數量、商品價值不易掌握的情況。</p>
+        <p><strong>功能範圍：</strong>商品新增、SKU、分類、搜尋、庫存增減、低庫存提示與總值計算。</p>
+        <p><strong>交付成果：</strong>可依需求調整欄位與流程的單頁庫存管理介面。</p>
+        <p><strong>示範資料：</strong>本頁預載內容為虛構示範商品，可新增或刪除。</p>
+      </div>
+      <div class="cta-row">
+        <a class="cta" href="https://tasker.com.tw/workroom/killtest-lab" target="_blank" rel="noopener">詢問合作</a>
+        <p class="process">合作流程：聊聊需求 → 報價 → 製作 → 交付修改</p>
+      </div>
+    </section>
+    <footer>Killtest Lab｜把日常流程整理成好用工具</footer>
+  </main>
+
+  <script>
+    (() => {
+      const inventoryForm = document.querySelector("#inventory-form");
+      const nameInput = document.querySelector("#product-name");
+      const skuInput = document.querySelector("#product-sku");
+      const categoryInput = document.querySelector("#product-category");
+      const quantityInput = document.querySelector("#product-quantity");
+      const priceInput = document.querySelector("#product-price");
+      const searchInput = document.querySelector("#search");
+      const categoryFilter = document.querySelector("#category-filter");
+      const feedback = document.querySelector("#form-feedback");
+      const itemList = document.querySelector("#item-list");
+      const itemCount = document.querySelector("#item-count");
+      const inventoryTotal = document.querySelector("#inventory-total");
+
+      let nextItemId = 4;
+      const items = [
+        {id:1,name:"香氛蠟燭",sku:"CND-001",category:"生活用品",quantity:24,price:149},
+        {id:2,name:"室內噴霧",sku:"SPR-002",category:"生活用品",quantity:6,price:155},
+        {id:3,name:"紅包袋",sku:"STN-003",category:"文具雜貨",quantity:80,price:212}
+      ];
+      const currency = value => `NT$${Math.round(value).toLocaleString("zh-TW")}`;
+
+      function renderItems() {
+        const query = searchInput.value.trim().toLocaleLowerCase("zh-TW");
+        const selectedCategory = categoryFilter.value;
+        const filteredItems = items.filter(item => {
+          const matchesQuery = `${item.name} ${item.sku}`.toLocaleLowerCase("zh-TW").includes(query);
+          return matchesQuery && (!selectedCategory || item.category === selectedCategory);
+        });
+
+        itemCount.textContent = `商品數：${items.length}（目前顯示 ${filteredItems.length}）`;
+        inventoryTotal.textContent = `庫存總值 ${currency(items.reduce((sum, item) => sum + item.quantity * item.price, 0))}`;
+        itemList.replaceChildren();
+
+        if (filteredItems.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = items.length ? "找不到符合條件的商品。" : "目前沒有商品，請使用上方表單新增。";
+          itemList.append(empty);
+          return;
+        }
+
+        filteredItems.forEach(item => {
+          const row = document.createElement("article");
+          row.className = "item";
+
+          const details = document.createElement("div");
+          const title = document.createElement("h3");
+          title.textContent = item.name;
+          if (item.quantity < 10) {
+            const warning = document.createElement("span");
+            warning.className = "stock-warning";
+            warning.textContent = "低庫存";
+            title.append(warning);
+          }
+          const meta = document.createElement("p");
+          meta.className = "meta";
+          meta.textContent = `SKU：${item.sku}　分類：${item.category}　單價：${currency(item.price)}　小計：${currency(item.quantity * item.price)}`;
+          details.append(title, meta);
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+          const decrease = document.createElement("button");
+          decrease.type = "button";
+          decrease.className = "step";
+          decrease.textContent = "−";
+          decrease.setAttribute("aria-label", `減少 ${item.name} 庫存`);
+          decrease.disabled = item.quantity <= 0;
+          decrease.addEventListener("click", () => {
+            if (item.quantity > 0) item.quantity -= 1;
+            renderItems();
+          });
+          const quantity = document.createElement("span");
+          quantity.className = "quantity";
+          quantity.textContent = String(item.quantity);
+          const increase = document.createElement("button");
+          increase.type = "button";
+          increase.className = "step";
+          increase.textContent = "＋";
+          increase.setAttribute("aria-label", `增加 ${item.name} 庫存`);
+          increase.addEventListener("click", () => {
+            item.quantity += 1;
+            renderItems();
+          });
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "delete";
+          remove.textContent = "刪除";
+          remove.setAttribute("aria-label", `刪除商品 ${item.name}`);
+          remove.addEventListener("click", () => {
+            const index = items.findIndex(candidate => candidate.id === item.id);
+            if (index !== -1) items.splice(index, 1);
+            renderItems();
+            feedback.className = "feedback success";
+            feedback.textContent = "商品已刪除。";
+          });
+          actions.append(decrease, quantity, increase, remove);
+          row.append(details, actions);
+          itemList.append(row);
+        });
+      }
+
+      inventoryForm.addEventListener("submit", event => {
+        event.preventDefault();
+        feedback.className = "feedback";
+        feedback.textContent = "";
+
+        const name = nameInput.value.trim();
+        const sku = skuInput.value.trim();
+        const quantity = Number(quantityInput.value);
+        const price = Number(priceInput.value);
+
+        if (!name || !sku) {
+          feedback.className = "feedback error";
+          feedback.textContent = "請填寫商品名稱與 SKU。";
+          return;
+        }
+        if (!Number.isInteger(quantity) || quantity < 0) {
+          feedback.className = "feedback error";
+          feedback.textContent = "庫存數量必須是非負整數。";
+          quantityInput.focus();
+          return;
+        }
+        if (!Number.isFinite(price) || price < 0) {
+          feedback.className = "feedback error";
+          feedback.textContent = "單價必須是非負數。";
+          priceInput.focus();
+          return;
+        }
+        if (items.some(item => item.sku.toLocaleLowerCase("zh-TW") === sku.toLocaleLowerCase("zh-TW"))) {
+          feedback.className = "feedback error";
+          feedback.textContent = "此 SKU 已存在，請使用不同的 SKU。";
+          skuInput.focus();
+          return;
+        }
+
+        items.unshift({id:nextItemId++,name,sku,category:categoryInput.value,quantity,price});
+        inventoryForm.reset();
+        feedback.className = "feedback success";
+        feedback.textContent = `已新增「${name}」。`;
+        renderItems();
+        nameInput.focus();
+      });
+
+      searchInput.addEventListener("input", renderItems);
+      categoryFilter.addEventListener("change", renderItems);
+      renderItems();
+    })();
+  </script>
+</body>
+</html>
