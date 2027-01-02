@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>Killtest Lab｜期望值＋倉位計算機</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090909;
+      color: #f5f5f5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px 36px;
+      background: #090909;
+      color: #f5f5f5;
+    }
+
+    main {
+      width: min(100%, 560px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(1.75rem, 7vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 0 0 26px;
+      color: #aaa;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .panel {
+      padding: 20px;
+      border: 1px solid #292929;
+      border-radius: 16px;
+      background: #111;
+    }
+
+    .fields {
+      display: grid;
+      gap: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      color: #dedede;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      outline: none;
+      background: #080808;
+      color: #fff;
+      font: inherit;
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input:focus {
+      border-color: #eee;
+      box-shadow: 0 0 0 3px rgb(255 255 255 / 10%);
+    }
+
+    .hint {
+      color: #858585;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+
+    .results {
+      margin-top: 22px;
+      padding: 20px;
+      border: 1px solid #303030;
+      border-radius: 16px;
+      background: #151515;
+    }
+
+    .results h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+    }
+
+    .error {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #2a1717;
+      color: #ffb3b3;
+      line-height: 1.55;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 0;
+      margin: 0;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .result-row:last-child { border-bottom: 0; }
+
+    dt {
+      color: #bdbdbd;
+      line-height: 1.45;
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .positive { color: #62db8b; }
+    .negative { color: #ff7373; }
+    .neutral { color: #f5f5f5; }
+
+    .verdict {
+      margin: 14px 0 0;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: #202020;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .warning {
+      margin: 12px 0 0;
+      padding: 13px 14px;
+      border: 1px solid #6a4d20;
+      border-radius: 10px;
+      background: #271f12;
+      color: #ffd58a;
+      line-height: 1.55;
+    }
+
+    footer {
+      margin-top: 28px;
+      color: #999;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    footer strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #f2f2f2;
+      font-size: 1rem;
+    }
+
+    footer a { color: #f2f2f2; }
+    .disclaimer { margin-top: 12px; color: #777; }
+
+    @media (max-width: 560px) {
+      body { padding: 20px 14px 30px; }
+      .panel, .results { padding: 16px; }
+      .result-row { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Killtest Lab｜期望值＋倉位計算機</h1>
+      <p class="subtitle">先算期望值，再談策略。</p>
+    </header>
+
+    <section class="panel" aria-label="策略參數">
+      <div class="fields">
+        <label for="winRate">
+          勝率 %
+          <input id="winRate" type="number" inputmode="decimal" min="0" max="100" step="any" value="60">
+        </label>
+        <label for="avgWin">
+          平均賺 U
+          <input id="avgWin" type="number" inputmode="decimal" min="0" step="any" value="10">
+        </label>
+        <label for="avgLoss">
+          平均賠 U
+          <input id="avgLoss" type="number" inputmode="decimal" min="0" step="any" value="12">
+          <span class="hint">請輸入正數；此處以正數表示虧損金額。</span>
+        </label>
+        <label for="fee">
+          每筆手續費 U
+          <input id="fee" type="number" inputmode="decimal" min="0" step="any" value="0.5">
+        </label>
+        <label for="capital">
+          本金 U
+          <input id="capital" type="number" inputmode="decimal" min="0" step="any" value="1000">
+        </label>
+        <label for="riskPct">
+          單筆風險 %
+          <input id="riskPct" type="number" inputmode="decimal" min="0" step="any" value="1">
+        </label>
+      </div>
+    </section>
+
+    <section class="results" aria-live="polite" aria-atomic="true">
+      <h2>計算結果</h2>
+      <div id="resultContent"></div>
+    </section>
+
+    <footer>
+      <strong>Killtest Lab｜策略驗屍房</strong>
+      想驗證你的策略期望值？Pine 指標／回測代寫，私訊
+      <a href="https://www.threads.com/@killtest.lab" target="_blank" rel="noopener noreferrer">@killtest.lab（Threads/IG）</a>
+      <p class="disclaimer">本工具僅供教育計算，不構成投資建議，不保證獲利。</p>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const fields = {
+        winRate: document.getElementById("winRate"),
+        avgWin: document.getElementById("avgWin"),
+        avgLoss: document.getElementById("avgLoss"),
+        fee: document.getElementById("fee"),
+        capital: document.getElementById("capital"),
+        riskPct: document.getElementById("riskPct")
+      };
+      const resultContent = document.getElementById("resultContent");
+
+      const format = (number, digits = 2) =>
+        number.toLocaleString("zh-Hant", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+
+      function showError(message) {
+        resultContent.innerHTML = "";
+        const p = document.createElement("p");
+        p.className = "error";
+        p.textContent = message;
+        resultContent.appendChild(p);
+      }
+
+      function update() {
+        const values = {};
+        for (const [key, input] of Object.entries(fields)) {
+          const raw = input.value.trim();
+          if (raw === "") {
+            showError("請填妥所有欄位，並輸入 0 或正數。");
+            return;
+          }
+          const value = Number(raw);
+          if (!Number.isFinite(value) || value < 0) {
+            showError("欄位不可為空或負數，請檢查輸入。");
+            return;
+          }
+          values[key] = value;
+        }
+
+        if (values.winRate > 100) {
+          showError("勝率不可大於 100%。");
+          return;
+        }
+
+        const p = values.winRate / 100;
+        const expected = p * values.avgWin - (1 - p) * values.avgLoss - values.fee;
+        const denominator = values.avgWin + values.avgLoss;
+        const breakeven = denominator === 0
+          ? null
+          : (values.avgLoss + values.fee) / denominator * 100;
+        const riskAmount = values.capital * values.riskPct / 100;
+        const scalePercent = values.avgLoss === 0
+          ? null
+          : riskAmount / values.avgLoss * 100;
+        const lose5 = Math.pow(1 - p, 5) * 100;
+        const lose10 = Math.pow(1 - p, 10) * 100;
+        const tenLossAmount = (values.avgLoss + values.fee) * 10;
+        const tenLossCapitalPct = values.capital === 0
+          ? null
+          : tenLossAmount / values.capital * 100;
+
+        const rows = [
+          ["每筆期望值", `${expected >= 0 ? "+" : ""}${format(expected)} U`, expected > 0 ? "positive" : expected < 0 ? "negative" : "neutral"],
+          ["盈虧平衡勝率", breakeven === null ? "無法計算（平均賺與平均賠皆為 0）" : `${format(breakeven)}%`, "neutral"],
+          ["建議單筆風險金額", `${format(riskAmount)} U`, "neutral"],
+          ["建議倉位比例（依平均賠反推）", scalePercent === null ? "無法計算（平均賠為 0）" : `${format(scalePercent)}%（${format(scalePercent / 100, 3)} 倍）`, "neutral"],
+          ["連虧 5 筆機率", `${format(lose5)}%`, "neutral"],
+          ["連虧 10 筆機率", `${format(lose10)}%`, "neutral"],
+          ["連虧 10 筆總虧損（平均賠＋手續費）", `${format(tenLossAmount)} U${tenLossCapitalPct === null ? "；本金為 0，無法計算佔比" : `；佔本金 ${format(tenLossCapitalPct)}%`}`, "neutral"],
+          ["100 筆模擬期望總損益", `${expected * 100 >= 0 ? "+" : ""}${format(expected * 100)} U`, expected * 100 > 0 ? "positive" : expected * 100 < 0 ? "negative" : "neutral"]
+        ];
+
+        const dl = document.createElement("dl");
+        dl.className = "result-list";
+        for (const [label, value, className] of rows) {
+          const row = document.createElement("div");
+          row.className = "result-row";
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+          const dd = document.createElement("dd");
+          dd.className = className;
+          dd.textContent = value;
+          row.append(dt, dd);
+          dl.appendChild(row);
+        }
+        resultContent.replaceChildren(dl);
+
+        const verdict = document.createElement("p");
+        verdict.className = "verdict " + (expected > 0 ? "positive" : "negative");
+        verdict.textContent = expected <= 0
+          ? "不通過：長期必虧，先改策略或風報比"
+          : "通過：期望值為正，但還要看連虧承受度";
+        resultContent.appendChild(verdict);
+
+        if (values.avgLoss > riskAmount) {
+          const warning = document.createElement("p");
+          warning.className = "warning";
+          warning.textContent = `你的平均賠超過風險預算，該縮小倉位約 ${format(scalePercent)}%（建議倉位約為原本的 ${format(scalePercent)}%）。`;
+          resultContent.appendChild(warning);
+        }
+      }
+
+      for (const input of Object.values(fields)) {
+        input.addEventListener("input", update);
+      }
+      update();
+    })();
+  </script>
+</body>
+</html>
